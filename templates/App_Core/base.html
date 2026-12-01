@@ -234,6 +234,7 @@
 {# Cài app / bản cập nhật / Tải lại + Live dùng chung các app eApp (bản gốc: repo hạ tầng Shared-UI/pwa) #}
 <link rel="stylesheet" href="{% static 'eapp-pwa/eapp-pwa.css' %}?v=20261110">
 <script src="{% static 'eapp-pwa/eapp-pwa.js' %}?v=20261110" data-app-name="eApp FnB" data-sw-url="{% url 'pwa_service_worker' %}"></script>
+<script defer src="https://umami.eapp.vn/s.js" data-website-id="8ae3ccb6-e750-445f-8067-d1dbad753c29" data-domains="fnb.eapp.vn"></script>
 </head>
 <body class="bg-light {% block body_class %}{% endblock %}">
 <nav class="navbar navbar-expand-lg bg-white border-bottom sticky-top">
