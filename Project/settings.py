@@ -86,6 +86,7 @@ INSTALLED_APPS = [
     'App_Sales',
     'App_Quanly',
     'App_Public',
+    'App_Control',
 ]
 
 JAZZMIN_SETTINGS = {
@@ -373,6 +374,9 @@ SEPAY_BANK_ACCOUNT = os.environ.get('SEPAY_BANK_ACCOUNT', '').strip()
 SEPAY_BANK_CODE = os.environ.get('SEPAY_BANK_CODE', '').strip()  # mã ngân hàng của qr.sepay.vn, vd: vietinbank, mbbank
 SEPAY_ACCOUNT_HOLDER = os.environ.get('SEPAY_ACCOUNT_HOLDER', '').strip()
 BILLING_PAYMENT_PROVIDERS = ('sepay',) if (SEPAY_WEBHOOK_HMAC_SECRET and SEPAY_BANK_ACCOUNT and SEPAY_BANK_CODE) else ()
+
+# eapp-hub (hub.eapp.vn) đọc số liệu qua /internal/control/v1/ (App_Control). Trống = tắt hẳn (404).
+CONTROL_HMAC_SECRET = os.environ.get('CONTROL_HMAC_SECRET', '')
 
 # Sentry: gửi lỗi 500 và lỗi task Celery lên Sentry để biết trước khi khách báo.
 # Không có SENTRY_DSN thì tắt hẳn (dev/test/CI). Không gửi dữ liệu cá nhân (send_default_pii=False).
