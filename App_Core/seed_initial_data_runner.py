@@ -1,13 +1,16 @@
 """Logic seed dữ liệu demo (dùng bởi management command và admin phục hồi demo)."""
 from __future__ import annotations
 
+import io
 import shutil
 from argparse import BooleanOptionalAction
 from datetime import timedelta
 from decimal import Decimal
 from pathlib import Path
 
+import qrcode
 from django.conf import settings
+from django.core.files.base import ContentFile
 from django.contrib.auth import get_user_model
 from django.db import transaction
 from django.utils import timezone as django_timezone
@@ -47,6 +50,18 @@ def _sync_access(user, store_names, default_store_name, store_map):
         )
 
     UserStoreAccess.objects.filter(user=user).exclude(store=store_map[default_store_name]).update(is_default=False)
+
+
+DEMO_PAYMENT_BANK_NAME = 'Ngân hàng mẫu (demo)'
+DEMO_PAYMENT_ACCOUNT_NAME = 'EAPP DEMO - KHONG CHUYEN KHOAN'
+DEMO_PAYMENT_ACCOUNT_NUMBER = '0000000000'
+DEMO_PAYMENT_QR_TEXT = 'eApp FnB demo: QR mau, khong dung de chuyen khoan.'
+
+
+def _demo_payment_qr_png() -> bytes:
+    buffer = io.BytesIO()
+    qrcode.make(DEMO_PAYMENT_QR_TEXT, box_size=8, border=2).save(buffer, format='PNG')
+    return buffer.getvalue()
 
 
 def _seed_pending_qr_orders(*, tenant, store_map):
@@ -144,7 +159,7 @@ def run_seed_initial_data(
 ):
     """
     Seed idempotent cho tenant (mặc định demo).
-    Xóa ảnh upload sản phẩm (trả về image_url mẫu), xóa QR thanh toán cửa hàng seed, reset mật khẩu khi reset_passwords.
+    Xóa ảnh upload sản phẩm (trả về image_url mẫu), đặt lại QR thanh toán mẫu cho cửa hàng seed, reset mật khẩu khi reset_passwords.
     """
     seed_qr_pending = seed_qr_pending and not skip_qr_pending
 
@@ -184,10 +199,12 @@ def run_seed_initial_data(
         store.is_default = False
         if store.payment_qr:
             store.payment_qr.delete(save=False)
-        store.payment_qr = None
-        store.payment_bank_name = ''
-        store.payment_account_name = ''
-        store.payment_account_number = ''
+        # FNB-10: popup Thẻ/QR của demo có sẵn QR và tài khoản mẫu thay vì báo "Chưa cấu hình".
+        # QR chỉ chứa dòng chữ, không phải mã VietQR thật nên không ai chuyển nhầm tiền được.
+        store.payment_qr.save('qr-mau-demo.png', ContentFile(_demo_payment_qr_png()), save=False)
+        store.payment_bank_name = DEMO_PAYMENT_BANK_NAME
+        store.payment_account_name = DEMO_PAYMENT_ACCOUNT_NAME
+        store.payment_account_number = DEMO_PAYMENT_ACCOUNT_NUMBER
         store.save(
             update_fields=[
                 'address',
