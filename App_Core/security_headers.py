@@ -4,6 +4,8 @@ from django.conf import settings
 # Font Awesome (cdnjs), Google Fonts. Ảnh món có thể là URL ngoài bất kỳ (image_url), nên img-src mở https:.
 # Template còn nhiều <script>/<style> inline nên chưa bỏ được 'unsafe-inline'.
 CDN_SOURCES = 'https://cdn.jsdelivr.net https://cdnjs.cloudflare.com'
+# Umami (umami.eapp.vn): đếm lượt truy cập, không cookie.
+ANALYTICS_SOURCES = 'https://umami.eapp.vn'
 
 PERMISSIONS_POLICY = ', '.join(
     [
@@ -28,13 +30,13 @@ def build_content_security_policy(request) -> str:
     host = request.get_host()
     directives = {
         'default-src': "'self'",
-        'script-src': f"'self' 'unsafe-inline' {CDN_SOURCES}",
+        'script-src': f"'self' 'unsafe-inline' {CDN_SOURCES} {ANALYTICS_SOURCES}",
         'style-src': f"'self' 'unsafe-inline' {CDN_SOURCES} https://fonts.googleapis.com",
         'font-src': f"'self' data: {CDN_SOURCES} https://fonts.gstatic.com",
         'img-src': "'self' data: blob: https:",
         'media-src': "'self' data: blob:",
         # WebSocket cùng host (POS, bếp, trang khách QR); CDN cho service worker / sourcemap.
-        'connect-src': f"'self' wss://{host} ws://{host} {CDN_SOURCES}",
+        'connect-src': f"'self' wss://{host} ws://{host} {CDN_SOURCES} {ANALYTICS_SOURCES}",
         'frame-src': "'self'",
         'worker-src': "'self'",
         'manifest-src': "'self'",
