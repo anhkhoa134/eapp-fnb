@@ -1,6 +1,7 @@
 /*! eapp-pwa.css — đi cùng eapp-pwa.js. Bản gốc: repo hạ tầng Shared-UI/pwa/, KHÔNG sửa trực tiếp trong app.
  * Chấm Live / nút Tải lại bọc :where() (độ ưu tiên 0): CSS riêng của app luôn thắng.
- * Hộp hướng dẫn (.eapp-pwa-dialog) chỉ file này dùng nên giữ độ ưu tiên thường để không bị Bootstrap reboot đè. */
+ * Hộp hướng dẫn (.eapp-pwa-dialog) chỉ file này dùng nên giữ độ ưu tiên thường để không bị Bootstrap reboot
+ * hay Tailwind preflight đè (preflight xoá margin của <dialog> và list-style của <ol>). */
 
 /* Nút do eapp-pwa.js ẩn/hiện bằng thuộc tính hidden — thắng cả .d-flex / display của app. */
 [data-pwa-install][hidden],
@@ -85,6 +86,7 @@
 /* ---------- Hộp hướng dẫn cài (iOS, Safari Mac, khi trình duyệt chưa cho cài) ---------- */
 .eapp-pwa-dialog {
   width: min(440px, calc(100vw - 32px));
+  margin: auto; /* canh giữa màn hình; Tailwind preflight đặt margin: 0 */
   padding: 0;
   border: 1px solid rgba(148, 163, 184, 0.35);
   border-radius: 16px;
@@ -110,6 +112,7 @@
 
 .eapp-pwa-dialog ol {
   margin: 0;
+  list-style: decimal; /* Tailwind preflight bỏ số thứ tự */
   padding-left: 1.25rem;
   line-height: 1.55;
 }
@@ -142,18 +145,18 @@
   }
 }
 
-:where([data-theme="dark"], [data-bs-theme="dark"], .dark-mode, .theme-dark) .eapp-pwa-dialog {
+:where([data-theme="dark"], [data-bs-theme="dark"], html.dark, .dark-mode, .theme-dark) .eapp-pwa-dialog {
   background: #0f172a;
   color: #e2e8f0;
 }
 
-:where([data-theme="dark"], [data-bs-theme="dark"], .dark-mode, .theme-dark) :where(.account-live-indicator) {
+:where([data-theme="dark"], [data-bs-theme="dark"], html.dark, .dark-mode, .theme-dark) :where(.account-live-indicator) {
   background: rgba(148, 163, 184, 0.15);
   color: #94a3b8;
   border-color: rgba(148, 163, 184, 0.3);
 }
 
-:where([data-theme="dark"], [data-bs-theme="dark"], .dark-mode, .theme-dark) :where(.account-live-indicator.is-live) {
+:where([data-theme="dark"], [data-bs-theme="dark"], html.dark, .dark-mode, .theme-dark) :where(.account-live-indicator.is-live) {
   background: rgba(16, 185, 129, 0.18);
   color: #34d399;
   border-color: rgba(16, 185, 129, 0.35);
