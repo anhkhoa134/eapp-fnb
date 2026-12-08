@@ -108,3 +108,12 @@ class FnbAdapterTests(TestCase):
         rows = self.get("payments")["data"]
         self.assertEqual([r["reference"] for r in rows], ["FNBCTL1"])
         self.assertEqual(rows[0]["tenant_code"], "ctl-paying")
+
+    def test_demo_reset_at(self):
+        from App_Control.adapter import Adapter
+
+        from django.conf import settings
+
+        self.assertIsNone(Adapter().demo_reset_at())
+        demo = Tenant.objects.create(name="Demo", public_slug=settings.DEMO_TENANT_SLUG, subscription_plan=self.pro)
+        self.assertEqual(Adapter().demo_reset_at(), demo.created_at)

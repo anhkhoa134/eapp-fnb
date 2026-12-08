@@ -13,4 +13,6 @@ urlpatterns = [
     path("users", views.users, name="users"),
     path("plans", views.plans, name="plans"),
     path("payments", views.payments, name="payments"),
+    path("contacts", views.contacts, name="contacts"),
+    path("selfcheck", views.selfcheck, name="selfcheck"),
 ]
