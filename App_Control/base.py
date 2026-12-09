@@ -7,6 +7,10 @@ from django.conf import settings
 from django.utils import timezone
 
 
+class NotSupported(Exception):
+    """App không có dữ liệu cho endpoint này (vd. không có form liên hệ, không có gói): trả 404 not_supported."""
+
+
 class BaseAdapter:
     app_code = ""  # "erp", "pos"...
     app_name = ""
@@ -48,6 +52,27 @@ class BaseAdapter:
 
     def extra_health(self):
         return {}
+
+    # ---- Tự kiểm cấu hình (selfcheck, từ kit 1.2.0) ----
+    def demo_reset_at(self):
+        """Lúc reset demo thành công gần nhất (datetime có múi giờ) hoặc None nếu app không đo được.
+
+        Thường suy ra từ dữ liệu mà lệnh reset tạo lại, vd. date_joined của tài khoản demo hoặc created_at của tenant demo.
+        """
+        return None
+
+    def extra_checks(self):
+        """Mục selfcheck riêng của app hoặc ghi đè mục chung: {khoá: {"ok": True | False | None, "detail": str}}."""
+        return {}
+
+    # ---- Liên hệ từ form tư vấn / landing page (tuỳ chọn, từ kit 1.1.0) ----
+    def contacts_queryset(self, q="", date_from=None, date_to=None):
+        """Liên hệ mới nhất trước, lọc theo ngày gửi (date_from..date_to, gồm hai đầu) và từ khoá q."""
+        raise NotSupported
+
+    def serialize_contact(self, contact):
+        """Dict gồm: id, created_at, source, name, phone, email, interest, message, page (chuỗi rỗng nếu không có)."""
+        raise NotImplementedError
 
 
 def get_adapter():

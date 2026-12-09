@@ -279,5 +279,11 @@ class Adapter(BaseAdapter):
         )
         return [{**self._serialize_request(r), "tenant_code": r.account.public_slug} for r in qs[:1000]]
 
+    def demo_reset_at(self):
+        # selfcheck (kit 1.2.0): the reset command recreates demo data, so Tenant(public_slug=DEMO_TENANT_SLUG).created_at
+        # is the time of the last successful reset (same marker as --older-than-days).
+        tenant = Tenant.objects.filter(public_slug=settings.DEMO_TENANT_SLUG).first()
+        return tenant.created_at if tenant else None
+
     def extra_health(self):
         return {"tenants": Tenant.objects.count()}

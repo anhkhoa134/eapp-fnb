@@ -1,4 +1,4 @@
-"""API nội bộ /internal/control/v1/ cho eapp-hub. v1 chỉ đọc (GET).
+"""API nội bộ /internal/control/v1/ cho eapp-hub. v1 chỉ đọc (GET). selfcheck từ kit 1.2.0.
 
 - Tắt hẳn (404) khi CONTROL_HMAC_SECRET trống. Nhiều khoá cách nhau dấu phẩy để đổi khoá.
 - Mỗi request phải ký HMAC (signing.py), lệch giờ ≤ 60 giây, nonce không dùng lại (cache).
@@ -15,8 +15,8 @@ from django.http import Http404, JsonResponse
 from django.utils import timezone
 from django.views.decorators.csrf import csrf_exempt
 
-from . import KIT_VERSION, signing
-from .base import get_adapter, jsonable
+from . import KIT_VERSION, selfcheck as selfcheck_module, signing
+from .base import NotSupported, get_adapter, jsonable
 from .schema import plan_schema, plan_values
 
 logger = logging.getLogger("App_Control")
@@ -65,6 +65,8 @@ def control_view(view):
             return JsonResponse({"ok": False, "error": "bad_request", "detail": str(exc)}, status=400)
         except ObjectDoesNotExist:
             return _error("not_found", 404)
+        except NotSupported:
+            return _error("not_supported", 404)
 
     return wrapper
 
@@ -151,6 +153,18 @@ def plans(request, adapter):
 
 
 @control_view
+def contacts(request, adapter):
+    date_from, date_to = _date_range(request)
+    qs = adapter.contacts_queryset(q=request.GET.get("q", "").strip(), date_from=date_from, date_to=date_to)
+    return {**_paginate(request, qs, adapter.serialize_contact), "from": date_from.isoformat(), "to": date_to.isoformat()}
+
+
+@control_view
 def payments(request, adapter):
     date_from, date_to = _date_range(request)
     return {"data": jsonable(adapter.payments(date_from, date_to)), "from": date_from.isoformat(), "to": date_to.isoformat()}
+
+
+@control_view
+def selfcheck(request, adapter):
+    return {"data": jsonable({"app": adapter.app_code, "kit_version": KIT_VERSION, **selfcheck_module.run(adapter)})}
